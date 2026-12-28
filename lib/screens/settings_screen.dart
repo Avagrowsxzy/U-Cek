@@ -133,7 +133,7 @@ class SettingsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
       children: [
-        Text('Pengaturan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.ink)),
+        PageHeader(title: 'Pengaturan', message: 'Atur sesukamu, aku jagain datanya.'),
         const SizedBox(height: 14),
         OutlineCard(
           radius: 18,

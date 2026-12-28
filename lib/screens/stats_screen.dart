@@ -40,7 +40,12 @@ class _StatsScreenState extends State<StatsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
       children: [
-        Text('Statistik', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.ink)),
+        PageHeader(
+          title: 'Statistik',
+          message: rows.isEmpty
+              ? 'Belum ada pengeluaran bulan ini'
+              : '${rows.first.cat.name} paling banyak bulan ini nih!',
+        ),
         const SizedBox(height: 16),
         OutlineCard(
           radius: 14,

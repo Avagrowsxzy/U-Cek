@@ -120,7 +120,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               for (final c in cats)
                 ListTile(
                   dense: true,
-                  leading: CategoryBadge(icon: c.icon, color: catColor(c.color), size: 28),
+                  leading: CategoryBadge(icon: c.icon, size: 28, iconSize: 18, radius: 10),
                   title: Text('${c.name} (${c.type == 'income' ? 'Masuk' : 'Keluar'})',
                       style: TextStyle(
                           fontWeight: categoryId == c.id ? FontWeight.w800 : FontWeight.w600, color: ctx.p.ink)),
@@ -195,10 +195,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Riwayat', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.ink)),
-              const SizedBox(height: 12),
-              _searchField(p),
-              const SizedBox(height: 10),
+              PageHeader(title: 'Riwayat', message: 'Semua catatanmu aku simpan.'),
+              const SizedBox(height: 14),
+              _searchField(p),              const SizedBox(height: 10),
               Row(
                 children: [
                   _filterButton(p, allMonths ? 'Semua bulan ▾' : '${bulanTahun(month)} ▾', _pickMonth),
@@ -373,6 +372,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 child: Row(
                   children: [
+                    CategoryBadge(
+                      icon: cat?.icon ?? 'other',
+                      size: 36,
+                      iconSize: 24,
+                      radius: 12,
+                      outlined: true,
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

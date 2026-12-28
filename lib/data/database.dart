@@ -149,6 +149,20 @@ class Summary {
         .fold<int>(0, (a, t) => a + t.amount);
   }
 
+  /// Total pengeluaran 7 hari terakhir, urut tertua -> hari ini.
+  static List<({DateTime day, int total})> expenseLast7Days(List<Tx> txs, DateTime now) {
+    final map = <String, int>{};
+    for (final t in txs) {
+      if (t.type == 'expense') map[t.date] = (map[t.date] ?? 0) + t.amount;
+    }
+    final out = <({DateTime day, int total})>[];
+    for (var i = 6; i >= 0; i--) {
+      final d = DateTime(now.year, now.month, now.day - i);
+      out.add((day: d, total: map[isoDate(d)] ?? 0));
+    }
+    return out;
+  }
+
   /// Total pengeluaran per kategori pada bulan tertentu, urut terbesar.
   static List<({Category cat, int total, double pct})> byCategory(
     List<Tx> txs,

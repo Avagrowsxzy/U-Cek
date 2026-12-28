@@ -112,7 +112,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.only(left: 19, right: 19, bottom: 12),
+                padding: const EdgeInsets.only(left: 19, right: 19, bottom: 20),
                 child: BottomNav(
                   index: _index,
                   onTap: _go,

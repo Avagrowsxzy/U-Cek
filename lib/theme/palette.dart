@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Token warna persis dari file desain (.light / .dark).
 class Palette extends ThemeExtension<Palette> {
   final Color bg, card, ink, mute, line, brand, onbrand, accent, onaccent;
+  final Color tile;
   final Color cIn, cOut;
   final List<Color> chart;
 
@@ -16,6 +17,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.onbrand,
     required this.accent,
     required this.onaccent,
+    required this.tile,
     required this.cIn,
     required this.cOut,
     required this.chart,
@@ -31,6 +33,7 @@ class Palette extends ThemeExtension<Palette> {
     onbrand: Color(0xFFFFF3B0),
     accent: Color(0xFFE09F3E),
     onaccent: Color(0xFF17333A),
+    tile: Color(0xFFFFF3B0),
     cIn: Color(0xFF0B6B47),
     cOut: Color(0xFFA83C17),
     chart: [Color(0xFF335C67), Color(0xFFE09F3E), Color(0xFF9E3D2F), Color(0xFF8FB3B0)],
@@ -46,6 +49,7 @@ class Palette extends ThemeExtension<Palette> {
     onbrand: Color(0xFF17282D),
     accent: Color(0xFFFFF3B0),
     onaccent: Color(0xFF17333A),
+    tile: Color(0xFFFFF8D6),
     cIn: Color(0xFF7FDBAE),
     cOut: Color(0xFFFFA585),
     chart: [Color(0xFF8FB3B0), Color(0xFFE09F3E), Color(0xFFE07A68), Color(0xFFFFF3B0)],
@@ -71,6 +75,7 @@ class Palette extends ThemeExtension<Palette> {
       onbrand: l(onbrand, other.onbrand),
       accent: l(accent, other.accent),
       onaccent: l(onaccent, other.onaccent),
+      tile: l(tile, other.tile),
       cIn: l(cIn, other.cIn),
       cOut: l(cOut, other.cOut),
       chart: [for (var i = 0; i < chart.length; i++) l(chart[i], other.chart[i])],
@@ -85,7 +90,7 @@ ThemeData buildTheme(bool dark) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: dark ? Brightness.dark : Brightness.light,
-    fontFamily: 'PlusJakartaSans',
+    fontFamily: 'Fredoka',
     scaffoldBackgroundColor: p.bg,
     canvasColor: p.bg,
     colorScheme: ColorScheme(
@@ -103,7 +108,7 @@ ThemeData buildTheme(bool dark) {
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
     textTheme: Typography.material2021().black.apply(
-      fontFamily: 'PlusJakartaSans',
+      fontFamily: 'Fredoka',
       bodyColor: p.ink,
       displayColor: p.ink,
     ),

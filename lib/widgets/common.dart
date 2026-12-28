@@ -95,30 +95,36 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Kotak ikon kategori (40px, radius 12, tile tint warna kategori + SVG).
+/// Kotak ikon kategori: latar warna tile + SVG di tengah.
 class CategoryBadge extends StatelessWidget {
   final String icon;
-  final Color color;
   final double size;
+  final double iconSize;
+  final double radius;
+  final bool outlined;
 
   const CategoryBadge({
     super.key,
     required this.icon,
-    required this.color,
     this.size = 40,
+    this.iconSize = 26,
+    this.radius = 14,
+    this.outlined = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final p = context.p;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(size * 0.3),
+        color: p.tile,
+        borderRadius: BorderRadius.circular(radius),
+        border: outlined ? Border.all(color: p.brand, width: 1.5) : null,
       ),
       alignment: Alignment.center,
-      child: AppArt(icon, size: size * 0.74),
+      child: AppArt(icon, size: iconSize),
     );
   }
 }
@@ -143,10 +149,7 @@ class TxRow extends StatelessWidget {
       child: Row(
         children: [
           if (showSep) const SizedBox(width: 0),
-          CategoryBadge(
-            icon: cat?.icon ?? 'other',
-            color: catColor(cat?.color ?? '5B6762'),
-          ),
+          CategoryBadge(icon: cat?.icon ?? 'other', outlined: true),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -208,22 +211,24 @@ class BottomNav extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedScale(
-                scale: active ? 1.06 : 0.92,
+              AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOut,
-                child: AnimatedOpacity(
-                  opacity: active ? 1 : 0.55,
-                  duration: const Duration(milliseconds: 180),
-                  child: AppArt(icon, size: 24),
+                width: 38,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: active ? p.tile : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: AppArt(icon, size: 24),
               ),
               const SizedBox(height: 2),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                   color: active ? p.brand : p.mute,
                 ),
               ),
@@ -345,6 +350,90 @@ class SheetGrabber extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.p.line,
         borderRadius: BorderRadius.circular(2),
+      ),
+    );
+  }
+}
+
+/// Header halaman: ikon launcher 60x60 + judul + balon chat.
+class PageHeader extends StatelessWidget {
+  final String title;
+  final String message;
+
+  const PageHeader({super.key, required this.title, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.p;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 60,
+          height: 60,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18)),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: p.brand, width: 2),
+          ),
+          child: Image.asset('assets/icons/app.png', fit: BoxFit.cover),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: p.ink)),
+              const SizedBox(height: 6),
+              ChatBubble(message: message),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Balon chat: card outline brand, sudut kiri-atas 4, animasi pop saat pesan ganti.
+class ChatBubble extends StatelessWidget {
+  final String message;
+  const ChatBubble({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.p;
+    final reduce = MediaQuery.of(context).disableAnimations;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: AnimatedSwitcher(
+        duration: reduce ? Duration.zero : const Duration(milliseconds: 450),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(
+            scale: Tween(begin: 0.8, end: 1.0).animate(anim),
+            child: child,
+          ),
+        ),
+        child: Container(
+          key: ValueKey(message),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(4),
+              topRight: Radius.circular(16),
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16),
+            ),
+            border: Border.all(color: p.brand, width: 2),
+          ),
+          child: Text(message,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.ink)),
+        ),
       ),
     );
   }
