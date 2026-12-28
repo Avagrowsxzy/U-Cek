@@ -52,9 +52,9 @@ fi
 
 PREV=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
 if [ -n "$PREV" ]; then
-  NOTES=$(git log --pretty='- %s' "$PREV..$TAG")
+  NOTES=$(git log --pretty='- %s' "$PREV..$TAG" | grep -v '^- chore:' || true)
 else
-  NOTES=$(git log --pretty='- %s' -n 20 "$TAG")
+  NOTES=$(git log --pretty='- %s' -n 20 "$TAG" | grep -v '^- chore:' || true)
 fi
 
 python3 - "$API" "$TAG" "$NOTES" > /tmp/ucek-release.json <<'PY'
