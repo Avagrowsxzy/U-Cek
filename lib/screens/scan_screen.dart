@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../theme/icons.dart';
 import '../utils/receipt_ocr.dart';
 import '../utils/receipt_parser.dart';
 
@@ -161,7 +162,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                               setState(() {});
                             }
                           : null,
-                      icon: Icon(Icons.bolt, color: hasCam ? Colors.white : Colors.white38, size: 24),
+                      icon: AppIcon('bolt', size: 24, color: hasCam ? Colors.white : Colors.white38),
                     ),
                   ),
                 ],

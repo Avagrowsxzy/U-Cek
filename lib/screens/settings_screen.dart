@@ -131,7 +131,7 @@ class SettingsScreen extends StatelessWidget {
     final p = context.p;
     final state = context.watch<AppState>();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 120),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
       children: [
         Text('Pengaturan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.ink)),
         const SizedBox(height: 14),

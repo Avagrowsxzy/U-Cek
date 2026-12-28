@@ -38,7 +38,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final total = rows.fold<int>(0, (a, r) => a + r.total);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 120),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
       children: [
         Text('Statistik', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.ink)),
         const SizedBox(height: 16),

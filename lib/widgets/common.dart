@@ -38,6 +38,7 @@ class OutlineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.p;
     return Container(
+      padding: padding,
       decoration: BoxDecoration(
         color: color ?? p.card,
         borderRadius: BorderRadius.circular(radius),
@@ -211,7 +212,6 @@ class BottomNav extends StatelessWidget {
                 icon,
                 size: 22,
                 color: active ? p.brand : p.mute,
-                stroke: active ? 2.2 : 2,
               ),
               const SizedBox(height: 4),
               Text(
@@ -275,7 +275,7 @@ class _AddButton extends StatelessWidget {
             border: Border.all(color: p.brand, width: 2),
           ),
           alignment: Alignment.center,
-          child: AppIcon('plus', size: 28, color: p.onaccent, stroke: 2.5),
+          child: AppIcon('plus', size: 28, color: p.onaccent),
         ),
       ),
     );

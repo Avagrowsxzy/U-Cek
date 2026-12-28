@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../data/app_state.dart';
 import '../data/database.dart';
 import '../models/models.dart';
+import '../theme/icons.dart';
 import '../theme/palette.dart';
 import '../utils/format.dart';
 import '../widgets/add_sheet.dart';
@@ -64,7 +65,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         style: TextStyle(
                             fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                             color: active ? c.p.brand : c.p.ink)),
-                    trailing: active ? Icon(Icons.check, color: c.p.brand) : null,
+                    trailing: active ? AppIcon('check', size: 20, color: c.p.brand) : null,
                     onTap: () => Navigator.of(ctx).pop(d),
                   );
                 }),
@@ -189,7 +190,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 32, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -209,9 +210,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 children: [
                   _chip('Semua', 'all'),
                   const SizedBox(width: 8),
-                  _chip('Pengeluaran', 'out'),
+                  _chip('Pengeluaran', 'expense'),
                   const SizedBox(width: 8),
-                  _chip('Pemasukan', 'in'),
+                  _chip('Pemasukan', 'income'),
                 ],
               ),
             ],
@@ -234,11 +235,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       OutlineCard(
                         radius: 16,
-                        padding: const EdgeInsets.only(left: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Column(
                           children: [
                             for (var i = 0; i < g.rows.length; i++) ...[
-                              if (i > 0) Container(height: 1, margin: const EdgeInsets.only(right: 14), color: Palette.sep),
+                              if (i > 0) Container(height: 1, color: Palette.sep),
                               _swipeRow(context, p, state, g.rows[i]),
                             ],
                           ],
@@ -265,7 +266,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           hintStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.mute),
           prefixIcon: Padding(
             padding: const EdgeInsets.only(left: 12, right: 6),
-            child: Icon(Icons.search, size: 18, color: p.mute),
+            child: AppIcon('search', size: 18, color: p.mute),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           contentPadding: const EdgeInsets.symmetric(vertical: 0),

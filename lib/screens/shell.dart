@@ -91,18 +91,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          FadeTransition(
-            opacity: _fade,
-            child: PageView(
-              controller: _pages,
-              physics: const ClampingScrollPhysics(),
-              onPageChanged: (i) => setState(() => _index = i),
-              children: [
-                HomeScreen(onLihatSemua: () => _go(1)),
-                const HistoryScreen(),
-                const StatsScreen(),
-                const SettingsScreen(),
-              ],
+          SafeArea(
+            bottom: false,
+            child: FadeTransition(
+              opacity: _fade,
+              child: PageView(
+                controller: _pages,
+                physics: const ClampingScrollPhysics(),
+                onPageChanged: (i) => setState(() => _index = i),
+                children: [
+                  HomeScreen(onLihatSemua: () => _go(1)),
+                  const HistoryScreen(),
+                  const StatsScreen(),
+                  const SettingsScreen(),
+                ],
+              ),
             ),
           ),
           SafeArea(

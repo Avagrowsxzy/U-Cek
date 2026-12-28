@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data/app_state.dart';
 import 'data/notifications.dart';
@@ -12,6 +13,7 @@ import 'theme/palette.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LucideIcons.forceCompileTimeTreeShaking();
   ErrorWidget.builder = (details) => MaterialApp(
     debugShowCheckedModeBanner: false,
     home: Scaffold(

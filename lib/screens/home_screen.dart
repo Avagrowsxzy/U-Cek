@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
     final recent = state.txs.take(5).toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 120),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
       children: [
         Text(tanggalPanjang(now), style: TextStyle(fontSize: 13, color: p.mute)),
         const SizedBox(height: 2),

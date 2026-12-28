@@ -74,7 +74,7 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
             for (final c in cats)
               ListTile(
                 title: Text(c.name, style: TextStyle(fontWeight: FontWeight.w600, color: ctx.p.ink)),
-                trailing: c.name == categoryName ? Icon(Icons.check, color: ctx.p.brand) : null,
+                trailing: c.name == categoryName ? AppIcon('check', size: 20, color: ctx.p.brand) : null,
                 onTap: () => Navigator.of(ctx).pop(c.name),
               ),
           ],
