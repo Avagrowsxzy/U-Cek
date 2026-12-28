@@ -139,6 +139,7 @@ class AppState extends ChangeNotifier {
       await HomeWidget.saveWidgetData<String>('today', rupiah(Summary.expenseToday(txs, now)));
       await HomeWidget.saveWidgetData<bool>('dark', dark);
       await HomeWidget.updateWidget(androidName: 'UcekWidgetProvider', name: 'UcekWidgetProvider');
+      await HomeWidget.updateWidget(androidName: 'UcekAddWidgetProvider', name: 'UcekAddWidgetProvider');
     } catch (_) {
       // Widget hanya Android; abaikan di platform lain.
     }

@@ -5,4 +5,5 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/ucek_widget"
     android:resizeMode="horizontal|vertical"
+    android:description="@string/widget_balance_desc"
     android:widgetCategory="home_screen" />

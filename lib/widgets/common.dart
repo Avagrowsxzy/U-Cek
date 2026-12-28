@@ -95,7 +95,7 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Kotak ikon kategori (40px, radius 12, latar warna kategori).
+/// Kotak ikon kategori (40px, radius 12, tile tint warna kategori + SVG).
 class CategoryBadge extends StatelessWidget {
   final String icon;
   final Color color;
@@ -114,11 +114,11 @@ class CategoryBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color,
+        color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       alignment: Alignment.center,
-      child: AppIcon(icon, size: size * 0.5, color: Colors.white),
+      child: AppArt(icon, size: size * 0.74),
     );
   }
 }
@@ -208,12 +208,17 @@ class BottomNav extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AppIcon(
-                icon,
-                size: 22,
-                color: active ? p.brand : p.mute,
+              AnimatedScale(
+                scale: active ? 1.06 : 0.92,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                child: AnimatedOpacity(
+                  opacity: active ? 1 : 0.55,
+                  duration: const Duration(milliseconds: 180),
+                  child: AppArt(icon, size: 24),
+                ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 label,
                 style: TextStyle(

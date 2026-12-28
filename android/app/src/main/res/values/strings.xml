@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_add_desc">Tambah transaksi cepat</string>
+    <string name="widget_balance_desc">Saldo dan pengeluaran hari ini</string>
+</resources>

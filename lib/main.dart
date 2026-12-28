@@ -29,18 +29,25 @@ Future<void> main() async {
     ),
   );
   await Notifications.init();
+  // Cold start dari ketukan widget: baca intent peluncur.
+  _queuedEvent = _widgetEvent(await HomeWidget.initiallyLaunchedFromHomeWidget());
+  // Ketukan saat app sudah berjalan.
   HomeWidget.widgetClicked.listen((uri) {
-    if (uri == null) return;
-    final action = uri.host.isNotEmpty
-        ? uri.host
-        : uri.path.replaceFirst('/', '');
-    if (action == 'add') _queuedEvent = AppEvent.addTx;
-    if (action == 'scan') _queuedEvent = AppEvent.scan;
+    final e = _widgetEvent(uri);
+    if (e != null) _queuedEvent = e;
   });
   runApp(const UcekApp());
 }
 
 AppEvent? _queuedEvent;
+
+AppEvent? _widgetEvent(Uri? uri) {
+  if (uri == null) return null;
+  final action = uri.host.isNotEmpty ? uri.host : uri.path.replaceFirst('/', '');
+  if (action == 'add') return AppEvent.addTx;
+  if (action == 'scan') return AppEvent.scan;
+  return null;
+}
 
 class UcekApp extends StatelessWidget {
   const UcekApp({super.key});

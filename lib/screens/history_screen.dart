@@ -26,6 +26,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool allMonths = false;
   late DateTime month;
   final Set<int> open = {};
+  double _dragDx = 0;
 
   @override
   void initState() {
@@ -351,14 +352,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
           openAddSheet(context, edit: t);
         }
       },
+      onHorizontalDragStart: (_) => _dragDx = 0,
+      onHorizontalDragUpdate: (d) => _dragDx += d.delta.dx,
       onHorizontalDragEnd: (d) {
-        if (d.primaryVelocity == null) return;
-        if (d.primaryVelocity! < -150) {
+        final v = d.primaryVelocity ?? 0;
+        if (v < -150 || _dragDx < -40) {
           HapticFeedback.lightImpact();
           setState(() => open.add(t.id!));
-        } else if (d.primaryVelocity! > 150) {
+        } else if (v > 150 || _dragDx > 40) {
           setState(() => open.remove(t.id));
         }
+        _dragDx = 0;
       },
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),

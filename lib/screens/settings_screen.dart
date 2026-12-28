@@ -453,7 +453,7 @@ class _CategorySheetState extends State<_CategorySheet> {
                             border: Border.all(color: icon == ic ? p.brand : Colors.transparent, width: 2),
                           ),
                           alignment: Alignment.center,
-                          child: AppIcon(ic, size: 22, color: p.ink),
+                          child: AppArt(ic, size: 28),
                         ),
                       ),
                   ],

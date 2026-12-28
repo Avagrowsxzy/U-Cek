@@ -102,6 +102,32 @@ class _AddSheetState extends State<AddSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _delete() async {
+    final state = context.read<AppState>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.p.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Hapus transaksi?', style: TextStyle(fontWeight: FontWeight.w800, color: ctx.p.ink)),
+        content: Text('Tindakan ini tidak bisa dibatalkan.', style: TextStyle(color: ctx.p.mute)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Batal', style: TextStyle(fontWeight: FontWeight.w700, color: ctx.p.mute)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Hapus', style: TextStyle(fontWeight: FontWeight.w800, color: ctx.p.cOut)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await state.deleteTx(widget.edit!.id!);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.p;
@@ -312,9 +338,42 @@ class _AddSheetState extends State<AddSheet> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                PrimaryButton('Simpan', onTap: _save, bordered: false),
+                if (widget.edit == null)
+                  PrimaryButton('Simpan', onTap: _save, bordered: false)
+                else
+                  Row(
+                    children: [
+                      Expanded(child: _dangerButton('Hapus', _delete)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: PrimaryButton('Simpan', onTap: _save, bordered: false),
+                      ),
+                    ],
+                  ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dangerButton(String label, VoidCallback onTap) {
+    final p = context.p;
+    return Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: p.cOut, width: 2),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          height: 54,
+          child: Center(
+            child: Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.cOut)),
           ),
         ),
       ),
