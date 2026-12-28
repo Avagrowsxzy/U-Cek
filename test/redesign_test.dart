@@ -68,4 +68,38 @@ void main() {
     expect(Directory('assets/fonts').listSync().where((f) => f.path.contains('PlusJakartaSans')),
         isEmpty);
   });
+
+  test('layout widget hanya pakai view yang didukung RemoteViews', () {
+    // LayoutInflater RemoteViews menolak kelas tanpa anotasi @RemoteView
+    // (mis. <View> dan <Space>), sehingga widget gagal dipasang.
+    const allowed = {
+      'FrameLayout',
+      'LinearLayout',
+      'RelativeLayout',
+      'GridLayout',
+      'TextView',
+      'ImageView',
+      'Button',
+      'ImageButton',
+      'ProgressBar',
+      'Chronometer',
+      'ViewFlipper',
+      'ListView',
+      'GridView',
+      'StackView',
+      'AdapterViewFlipper',
+      'requestFocus',
+    };
+    for (final file in [
+      'android/app/src/main/res/layout/ucek_widget.xml',
+      'android/app/src/main/res/layout/ucek_add_widget.xml',
+    ]) {
+      final tags = RegExp(r'<(/?)([A-Za-z][A-Za-z0-9_]*)')
+          .allMatches(File(file).readAsStringSync())
+          .map((m) => m.group(2)!)
+          .toSet();
+      final bad = tags.difference(allowed);
+      expect(bad, isEmpty, reason: '$file pakai view tak didukung RemoteViews: $bad');
+    }
+  });
 }
