@@ -162,21 +162,51 @@ class WidgetPreviewScreen extends StatelessWidget {
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: 1.15,
-                      child: GridView.count(
-                        crossAxisCount: 2,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        children: [
-                          for (var i = 0; i < 4; i++)
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.22),
-                                borderRadius: BorderRadius.circular(18),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: p.brand,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: p.onbrand, width: 2),
+                        ),
+                        child: Stack(
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Saldo DompetKu',
+                                    style: TextStyle(fontSize: 11, color: p.onbrand)),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(rupiah(state.balance),
+                                      style: tabular(TextStyle(
+                                          fontSize: 30, fontWeight: FontWeight.w800, color: p.onbrand))),
+                                ),
+                              ],
+                            ),
+                            Positioned(
+                              left: 0,
+                              bottom: 0,
+                              child: Image.asset('assets/images/kucing.png',
+                                  width: 76, height: 85, fit: BoxFit.contain),
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: p.accent,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                alignment: Alignment.center,
+                                child: AppIcon('plus', size: 22, color: p.onaccent),
                               ),
                             ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

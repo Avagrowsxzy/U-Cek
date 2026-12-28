@@ -102,4 +102,16 @@ void main() {
       expect(bad, isEmpty, reason: '$file pakai view tak didukung RemoteViews: $bad');
     }
   });
+
+  test('widget 2x2: kucing besar, saldo auto-size, tombol +', () {
+    final xml =
+        File('android/app/src/main/res/layout/ucek_add_widget.xml').readAsStringSync();
+    expect(xml, contains('android:layout_width="84dp"'));
+    expect(xml, contains('android:layout_height="94dp"'));
+    expect(xml, contains('android:autoSizeMinTextSize="20sp"'));
+    expect(xml, contains('android:autoSizeMaxTextSize="30sp"'));
+    expect(xml, contains('android:id="@+id/widget_add"'));
+    expect(xml, contains('android:text="+"'));
+    expect(xml, isNot(contains('+  Tambah')));
+  });
 }
