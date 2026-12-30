@@ -85,6 +85,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       }
       Navigator.of(context).pop(ReceiptResult(imagePath: path, rawText: text, data: data));
     } catch (e) {
+      debugPrint('ocr: $e');
       if (mounted) {
         setState(() {
           _busy = false;
