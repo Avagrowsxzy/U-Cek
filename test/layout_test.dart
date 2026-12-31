@@ -10,6 +10,7 @@ import 'package:ucek/screens/history_screen.dart';
 import 'package:ucek/screens/home_screen.dart';
 import 'package:ucek/screens/settings_screen.dart';
 import 'package:ucek/screens/stats_screen.dart';
+import 'package:ucek/screens/wallet_screen.dart';
 import 'package:ucek/theme/palette.dart';
 
 Future<void> _loadFredoka() async {
@@ -25,7 +26,10 @@ AppState _state({required bool withData}) {
   final s = AppState()
     ..loading = false
     ..firstRun = false
-    ..initialBalance = withData ? 2500000 : 0
+    ..wallets = [
+      Wallet(id: 1, name: 'Cash', logo: 'cash', initial: withData ? 2500000 : 0, sort: 0),
+      ...kDefaultWallets.skip(1),
+    ]
     ..categories = kDefaultCategories;
   if (withData) {
     final now = DateTime.now();
@@ -40,8 +44,11 @@ AppState _state({required bool withData}) {
       Tx(type: 'expense', amount: 85000, categoryId: 3, note: 'Kopi', date: d(1)),
       Tx(type: 'expense', amount: 42000, categoryId: 2, note: 'Ojek', date: d(2)),
       Tx(type: 'expense', amount: 210000, categoryId: 6, note: 'Lain-lain', date: d(4)),
-      Tx(type: 'expense', amount: 99000, categoryId: 3, note: 'Jajan', date: d(6)),
+      Tx(type: 'expense', amount: 99000, categoryId: 3, walletId: 2, note: 'Jajan', date: d(6)),
       Tx(type: 'expense', amount: 66000, categoryId: 1, note: 'Makan', date: d(5)),
+    ];
+    s.transfers = [
+      Transfer(fromId: 1, toId: 2, amount: 100000, date: d(1)),
     ];
   }
   return s;
@@ -68,6 +75,7 @@ void main() {
             const HistoryScreen(),
             const StatsScreen(),
             const SettingsScreen(),
+            const WalletScreen(),
           ];
 
           for (final screen in screens) {

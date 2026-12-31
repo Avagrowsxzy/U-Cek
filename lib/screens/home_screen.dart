@@ -9,6 +9,7 @@ import '../theme/palette.dart';
 import '../utils/format.dart';
 import '../widgets/add_sheet.dart';
 import '../widgets/common.dart';
+import 'wallet_screen.dart';
 
 /// Pesan balon Beranda. Pesan saldo hanya muncul saat saldo > 0.
 List<String> homeMessages(int balance, int expenseToday) => [
@@ -135,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        _weekCard(p, now, state),
+        _walletCard(p, state),
         const SizedBox(height: 18),
         Row(
           children: [
@@ -201,55 +202,82 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _weekCard(Palette p, DateTime now, AppState state) {
-    final week = Summary.expenseLast7Days(state.txs, now);
-    final maxDay = week.fold<int>(0, (m, e) => e.total > m ? e.total : m);
+  Widget _walletCard(Palette p, AppState state) {
+    final rows = Summary.walletBalances(state.wallets, state.txs, state.transfers);
+    final shown = rows.length > 5 ? rows.sublist(0, 5) : rows;
     return OutlineCard(
       radius: 20,
       border: 2,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Jajan 7 hari terakhir',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink)),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 52,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < week.length; i++)
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Container(
-                        width: 18,
-                        height: maxDay == 0
-                            ? 3
-                            : (week[i].total / maxDay * 52).clamp(3, 52).toDouble(),
-                        decoration: BoxDecoration(
-                          color: i == week.length - 1
-                              ? const Color(0xFFE09F3E)
-                              : const Color(0xFF8FB3B0),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
           Row(
             children: [
-              for (var i = 0; i < week.length; i++)
-                Expanded(
-                  child: Text(hariSingkat(week[i].day),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: p.mute)),
+              Text('Dompetku',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink)),
+              const Spacer(),
+              GestureDetector(
+                onTap: () => openWalletScreen(context),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text('Kelola ›',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.brand)),
                 ),
+              ),
             ],
+          ),
+          const SizedBox(height: 4),
+          for (final r in shown)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  WalletBadge(logo: r.wallet.logo, label: r.wallet.name),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(r.wallet.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(rupiah(r.balance),
+                      style: tabular(TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: r.balance < 0 ? p.cOut : p.ink))),
+                ],
+              ),
+            ),
+          if (rows.length > shown.length)
+            GestureDetector(
+              onTap: () => openWalletScreen(context),
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('Lihat semua dompet (${rows.length}) ›',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: p.brand)),
+              ),
+            ),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: state.wallets.length < 2 ? null : () => openTransferSheet(context),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: state.wallets.length < 2 ? p.line : p.brand, width: 2),
+              ),
+              child: Text('Pindah saldo',
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: state.wallets.length < 2 ? p.mute : p.brand)),
+            ),
           ),
         ],
       ),

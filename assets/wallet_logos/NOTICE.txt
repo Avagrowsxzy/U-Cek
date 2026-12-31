@@ -1,0 +1,4 @@
+Logo assets in this folder come from hafidznoor/idn-finlogos
+(https://github.com/hafidznoor/idn-finlogos), licensed CC BY-NC 4.0 for the
+collection. All brand names and logos remain trademarks of their respective
+owners and are used here for identification only.

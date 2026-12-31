@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
@@ -125,6 +126,95 @@ class CategoryBadge extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: AppArt(icon, size: iconSize),
+    );
+  }
+}
+
+/// Logo dompet: logo brand dari assets/wallet_logos, ikon cash, atau badge huruf.
+class WalletBadge extends StatelessWidget {
+  final String logo;
+  final String label;
+  final double width;
+  final double height;
+
+  const WalletBadge({
+    super.key,
+    required this.logo,
+    this.label = '',
+    this.width = 46,
+    this.height = 34,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.p;
+    Widget child;
+    if (logo == 'cash') {
+      child = AppArt('cash', size: height * 0.8);
+    } else if (logo.isEmpty) {
+      child = Text(
+        label.trim().isEmpty ? '?' : label.trim()[0].toUpperCase(),
+        style: TextStyle(fontSize: height * 0.45, fontWeight: FontWeight.w800, color: p.ink),
+      );
+    } else {
+      child = SvgPicture.asset(
+        'assets/wallet_logos/$logo.svg',
+        width: width - 10,
+        height: height - 8,
+        fit: BoxFit.contain,
+      );
+    }
+    return Container(
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: p.tile,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.brand.withValues(alpha: 0.35), width: 1),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Chip pilih dompet (form transaksi & pindah saldo).
+class WalletChip extends StatelessWidget {
+  final Wallet wallet;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const WalletChip({
+    super.key,
+    required this.wallet,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.p;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: p.bg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: selected ? p.brand : Colors.transparent, width: 2),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            WalletBadge(logo: wallet.logo, label: wallet.name, width: 34, height: 26),
+            const SizedBox(width: 6),
+            Text(wallet.name,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: p.ink)),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -13,9 +13,10 @@ class AppState extends ChangeNotifier {
   bool loading = true;
   bool firstRun = false;
   bool dark = false;
-  int initialBalance = 0;
   List<Category> categories = [];
+  List<Wallet> wallets = [];
   List<Tx> txs = [];
+  List<Transfer> transfers = [];
 
   /// Aksi dari klik widget / notifikasi yang belum ditangani UI.
   AppEvent? pendingEvent;
@@ -24,15 +25,23 @@ class AppState extends ChangeNotifier {
     final firstRunVal = await _db.getSettingStr('firstRunDone');
     firstRun = firstRunVal != '1';
     dark = await _db.getSettingStr('theme') == 'dark';
-    initialBalance = await _db.getSetting('initialBalance') ?? 0;
     categories = await _db.categories();
+    wallets = await _db.wallets();
     txs = await _db.transactions();
+    transfers = await _db.transfers();
     loading = false;
     notifyListeners();
     _pushWidget();
   }
 
-  int get balance => Summary.balance(initialBalance, txs);
+  int get balance => Summary.totalBalance(wallets, txs, transfers);
+
+  Wallet? wallet(int id) {
+    for (final w in wallets) {
+      if (w.id == id) return w;
+    }
+    return null;
+  }
 
   Category? category(int id) {
     for (final c in categories) {
@@ -44,17 +53,50 @@ class AppState extends ChangeNotifier {
   String categoryName(int id) => category(id)?.name ?? 'Lainnya';
 
   Future<void> completeFirstRun(int? initial) async {
-    initialBalance = initial ?? 0;
-    await _db.setSetting('initialBalance', '$initialBalance');
+    final cash = wallets.isNotEmpty ? wallets.first : null;
+    if (cash != null && (initial ?? 0) != 0) {
+      await _db.updateWallet(cash.copyWith(initial: initial));
+      wallets = await _db.wallets();
+    }
     await _db.setSetting('firstRunDone', '1');
     firstRun = false;
     notifyListeners();
     _pushWidget();
   }
 
-  Future<void> setInitialBalance(int value) async {
-    initialBalance = value;
-    await _db.setSetting('initialBalance', '$value');
+  Future<void> addWallet(String name, String logo) async {
+    await _db.addWallet(name, logo);
+    wallets = await _db.wallets();
+    notifyListeners();
+  }
+
+  Future<void> updateWallet(Wallet w) async {
+    await _db.updateWallet(w);
+    wallets = await _db.wallets();
+    notifyListeners();
+    _pushWidget();
+  }
+
+  Future<bool> deleteWallet(int id) async {
+    final ok = await _db.deleteWallet(id);
+    if (ok) {
+      wallets = await _db.wallets();
+      notifyListeners();
+      _pushWidget();
+    }
+    return ok;
+  }
+
+  Future<void> addTransfer(Transfer t) async {
+    await _db.addTransfer(t);
+    transfers = await _db.transfers();
+    notifyListeners();
+    _pushWidget();
+  }
+
+  Future<void> deleteTransfer(int id) async {
+    await _db.deleteTransfer(id);
+    transfers = await _db.transfers();
     notifyListeners();
     _pushWidget();
   }
@@ -111,10 +153,11 @@ class AppState extends ChangeNotifier {
   Future<void> resetAll() async {
     await _db.resetAll();
     dark = false;
-    initialBalance = 0;
     firstRun = true;
     categories = await _db.categories();
+    wallets = await _db.wallets();
     txs = [];
+    transfers = [];
     notifyListeners();
     _pushWidget();
   }

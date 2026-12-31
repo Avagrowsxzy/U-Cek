@@ -15,7 +15,7 @@ class AppDb {
     final path = p.join(await getDatabasesPath(), 'ucek.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onConfigure: (d) async {
         await d.execute('PRAGMA foreign_keys = ON');
       },
@@ -30,15 +30,35 @@ class AppDb {
           )
         ''');
         await d.execute('''
+          CREATE TABLE wallets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            logo TEXT NOT NULL DEFAULT '',
+            initial INTEGER NOT NULL DEFAULT 0,
+            sort INTEGER NOT NULL DEFAULT 0
+          )
+        ''');
+        await d.execute('''
           CREATE TABLE transactions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             type TEXT NOT NULL,
             amount INTEGER NOT NULL CHECK(amount > 0),
             categoryId INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+            walletId INTEGER NOT NULL DEFAULT 1 REFERENCES wallets(id) ON DELETE RESTRICT,
             note TEXT,
             date TEXT NOT NULL,
             source TEXT NOT NULL DEFAULT 'manual',
             receiptPath TEXT
+          )
+        ''');
+        await d.execute('''
+          CREATE TABLE transfers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fromId INTEGER NOT NULL REFERENCES wallets(id) ON DELETE RESTRICT,
+            toId INTEGER NOT NULL REFERENCES wallets(id) ON DELETE RESTRICT,
+            amount INTEGER NOT NULL CHECK(amount > 0),
+            date TEXT NOT NULL,
+            note TEXT
           )
         ''');
         await d.execute('CREATE INDEX idx_tx_date ON transactions(date)');
@@ -50,6 +70,41 @@ class AppDb {
         ''');
         for (final c in kDefaultCategories) {
           await d.insert('categories', c.toMap());
+        }
+        for (final w in kDefaultWallets) {
+          await d.insert('wallets', w.toMap());
+        }
+      },
+      onUpgrade: (d, oldV, newV) async {
+        if (oldV < 2) {
+          await d.execute('''
+            CREATE TABLE wallets (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              logo TEXT NOT NULL DEFAULT '',
+              initial INTEGER NOT NULL DEFAULT 0,
+              sort INTEGER NOT NULL DEFAULT 0
+            )
+          ''');
+          await d.execute('''
+            CREATE TABLE transfers (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              fromId INTEGER NOT NULL REFERENCES wallets(id) ON DELETE RESTRICT,
+              toId INTEGER NOT NULL REFERENCES wallets(id) ON DELETE RESTRICT,
+              amount INTEGER NOT NULL CHECK(amount > 0),
+              date TEXT NOT NULL,
+              note TEXT
+            )
+          ''');
+          await d.execute('ALTER TABLE transactions ADD COLUMN walletId INTEGER');
+          final rows = await d.query('settings', where: 'key = ?', whereArgs: ['initialBalance']);
+          final oldInitial =
+              int.tryParse(rows.isEmpty ? '' : (rows.first['value'] as String? ?? '')) ?? 0;
+          for (final w in kDefaultWallets) {
+            await d.insert('wallets', w.copyWith(initial: w.id == 1 ? oldInitial : 0).toMap());
+          }
+          await d.execute('UPDATE transactions SET walletId = 1');
+          await d.delete('settings', where: 'key = ?', whereArgs: ['initialBalance']);
         }
       },
     );
@@ -109,14 +164,61 @@ class AppDb {
     await (await db).delete('transactions', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<List<Wallet>> wallets() async {
+    final rows = await (await db).query('wallets', orderBy: 'sort, id');
+    return rows.map(Wallet.fromMap).toList();
+  }
+
+  Future<int> addWallet(String name, String logo) async {
+    final d = await db;
+    final next = Sqflite.firstIntValue(
+            await d.rawQuery('SELECT COALESCE(MAX(sort), -1) + 1 FROM wallets')) ??
+        0;
+    return d.insert('wallets', {'name': name, 'logo': logo, 'initial': 0, 'sort': next});
+  }
+
+  Future<void> updateWallet(Wallet w) async {
+    await (await db).update('wallets', w.toMap(), where: 'id = ?', whereArgs: [w.id]);
+  }
+
+  /// Dompet yang masih dipakai transaksi/transfer tidak dihapus.
+  Future<bool> deleteWallet(int id) async {
+    final d = await db;
+    final usedTx = Sqflite.firstIntValue(
+            await d.rawQuery('SELECT COUNT(*) FROM transactions WHERE walletId = ?', [id])) ??
+        0;
+    final usedTr = Sqflite.firstIntValue(await d.rawQuery(
+            'SELECT COUNT(*) FROM transfers WHERE fromId = ? OR toId = ?', [id, id])) ??
+        0;
+    if (usedTx + usedTr > 0) return false;
+    await d.delete('wallets', where: 'id = ?', whereArgs: [id]);
+    return true;
+  }
+
+  Future<List<Transfer>> transfers() async {
+    final rows = await (await db).query('transfers', orderBy: 'date DESC, id DESC');
+    return rows.map(Transfer.fromMap).toList();
+  }
+
+  Future<int> addTransfer(Transfer t) async => (await db).insert('transfers', t.toMap());
+
+  Future<void> deleteTransfer(int id) async {
+    await (await db).delete('transfers', where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> resetAll() async {
     final d = await db;
     await d.transaction((txn) async {
+      await txn.delete('transfers');
       await txn.delete('transactions');
       await txn.delete('categories');
+      await txn.delete('wallets');
       await txn.delete('settings');
       for (final c in kDefaultCategories) {
         await txn.insert('categories', c.toMap());
+      }
+      for (final w in kDefaultWallets) {
+        await txn.insert('wallets', w.toMap());
       }
     });
   }
@@ -124,11 +226,6 @@ class AppDb {
 
 /// Turunan data untuk layar: saldo, ringkasan bulan, statistik.
 class Summary {
-  static int balance(int initial, List<Tx> txs) =>
-      initial +
-      txs.where((t) => t.type == 'income').fold<int>(0, (a, t) => a + t.amount) -
-      txs.where((t) => t.type == 'expense').fold<int>(0, (a, t) => a + t.amount);
-
   static bool inMonth(String date, int year, int month) {
     final d = parseIsoDate(date);
     return d.year == year && d.month == month;
@@ -149,19 +246,32 @@ class Summary {
         .fold<int>(0, (a, t) => a + t.amount);
   }
 
-  /// Total pengeluaran 7 hari terakhir, urut tertua -> hari ini.
-  static List<({DateTime day, int total})> expenseLast7Days(List<Tx> txs, DateTime now) {
-    final map = <String, int>{};
+  /// Saldo satu dompet: saldo awal + pemasukan − pengeluaran + transfer masuk/keluar.
+  static int walletBalance(Wallet w, List<Tx> txs, List<Transfer> transfers) {
+    var sum = w.initial;
     for (final t in txs) {
-      if (t.type == 'expense') map[t.date] = (map[t.date] ?? 0) + t.amount;
+      if (t.walletId != w.id) continue;
+      sum += t.type == 'income' ? t.amount : -t.amount;
     }
-    final out = <({DateTime day, int total})>[];
-    for (var i = 6; i >= 0; i--) {
-      final d = DateTime(now.year, now.month, now.day - i);
-      out.add((day: d, total: map[isoDate(d)] ?? 0));
+    for (final tr in transfers) {
+      if (tr.fromId == w.id) sum -= tr.amount;
+      if (tr.toId == w.id) sum += tr.amount;
     }
-    return out;
+    return sum;
   }
+
+  static List<({Wallet wallet, int balance})> walletBalances(
+    List<Wallet> wallets,
+    List<Tx> txs,
+    List<Transfer> transfers,
+  ) =>
+      [
+        for (final w in wallets)
+          (wallet: w, balance: walletBalance(w, txs, transfers)),
+      ];
+
+  static int totalBalance(List<Wallet> wallets, List<Tx> txs, List<Transfer> transfers) =>
+      wallets.fold<int>(0, (a, w) => a + walletBalance(w, txs, transfers));
 
   /// Total pengeluaran per kategori pada bulan tertentu, urut terbesar.
   static List<({Category cat, int total, double pct})> byCategory(

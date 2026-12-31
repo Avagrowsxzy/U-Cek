@@ -27,6 +27,7 @@ class _AddSheetState extends State<AddSheet> {
   late String type;
   String amount = '';
   int? catId;
+  int? walletId;
   late DateTime date;
   late TextEditingController note;
   bool saving = false;
@@ -38,8 +39,11 @@ class _AddSheetState extends State<AddSheet> {
     type = e?.type ?? 'expense';
     amount = e == null ? '' : '${e.amount}';
     catId = e?.categoryId;
+    walletId = e?.walletId;
     date = e == null ? DateTime.now() : parseIsoDate(e.date);
     note = TextEditingController(text: e?.note ?? '');
+    final wallets = context.read<AppState>().wallets;
+    if (walletId == null && wallets.isNotEmpty) walletId = wallets.first.id;
   }
 
   @override
@@ -83,12 +87,16 @@ class _AddSheetState extends State<AddSheet> {
       return;
     }
     final cid = catId != null && cats.any((c) => c.id == catId) ? catId! : cats.last.id;
+    final wid = walletId != null && state.wallets.any((w) => w.id == walletId)
+        ? walletId!
+        : (state.wallets.isEmpty ? 1 : state.wallets.first.id);
     setState(() => saving = true);
     final t = Tx(
       id: widget.edit?.id,
       type: type,
       amount: value,
       categoryId: cid,
+      walletId: wid,
       note: note.text.trim().isEmpty ? null : note.text.trim(),
       date: isoDate(date),
       source: widget.edit?.source ?? 'manual',
@@ -225,7 +233,29 @@ class _AddSheetState extends State<AddSheet> {
                       letterSpacing: -1,
                       color: out ? p.cOut : p.cIn,
                     ))),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Dompet', style: TextStyle(fontSize: 12, color: p.mute)),
+                ),
+                const SizedBox(height: 6),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final w in state.wallets)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: WalletChip(
+                            wallet: w,
+                            selected: walletId == w.id,
+                            onTap: () => setState(() => walletId = w.id),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 LayoutBuilder(builder: (context, cons) {
                   const gap = 8.0;
                   final cols = cats.length <= 4 ? cats.length.clamp(1, 4) : 4;

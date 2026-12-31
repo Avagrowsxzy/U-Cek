@@ -5,51 +5,13 @@ import '../data/app_state.dart';
 import '../models/models.dart';
 import '../theme/icons.dart';
 import '../theme/palette.dart';
-import '../utils/format.dart';
 import '../widgets/common.dart';
 import '../widgets/widget_preview_screen.dart';
-import 'receipt_result_screen.dart' show RibuanInputFormatter;
+import 'wallet_screen.dart';
 
 /// Layar "Pengaturan".
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
-  Future<void> _editInitial(BuildContext context) async {
-    final state = context.read<AppState>();
-    final ctrl = TextEditingController(text: state.initialBalance == 0 ? '' : ribuan(state.initialBalance));
-    final res = await showAppSheet<int>(context, _balanceSheet(context, ctrl));
-    if (res != null) await state.setInitialBalance(res);
-  }
-
-  Widget _balanceSheet(BuildContext context, TextEditingController ctrl) {
-    final p = context.p;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: BoxDecoration(color: p.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SheetGrabber(),
-              const SizedBox(height: 14),
-              Text('Ubah saldo awal',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: p.ink)),
-              const SizedBox(height: 12),
-              _BalanceField(controller: ctrl),
-              const SizedBox(height: 8),
-              Text('Tidak dihitung sebagai pemasukan.',
-                  style: TextStyle(fontSize: 12, color: p.mute)),
-              const SizedBox(height: 16),
-              PrimaryButton('Simpan', onTap: () => Navigator.of(context).pop(parseRibuan(ctrl.text))),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   Future<void> _reset(BuildContext context) async {
     final state = context.read<AppState>();
@@ -142,13 +104,13 @@ class SettingsScreen extends StatelessWidget {
             children: [
               _row(
                 p,
-                'Saldo awal',
+                'Dompet',
                 GestureDetector(
-                  onTap: () => _editInitial(context),
+                  onTap: () => openWalletScreen(context),
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text('${rupiah(state.initialBalance)} ›',
+                    child: Text('${state.wallets.length} dompet ›',
                         style: TextStyle(fontSize: 13, color: p.mute)),
                   ),
                 ),
@@ -312,43 +274,6 @@ class SettingsScreen extends StatelessWidget {
                 color: active ? p.onbrand : p.mute,
               )),
         ),
-      ),
-    );
-  }
-}
-
-class _BalanceField extends StatelessWidget {
-  final TextEditingController controller;
-  const _BalanceField({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.p;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      decoration: BoxDecoration(
-        color: p.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: p.brand, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Saldo awal (Rp)', style: TextStyle(fontSize: 13, color: p.mute)),
-          TextField(
-            controller: controller,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [RibuanInputFormatter()],
-            style: tabular(TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: p.ink)),
-            decoration: const InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              hintText: '0',
-            ),
-          ),
-        ],
       ),
     );
   }

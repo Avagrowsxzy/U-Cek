@@ -1,5 +1,4 @@
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-const _hariPendek = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const _bulan = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
@@ -29,8 +28,6 @@ String signedAmount(String type, int amount) =>
     '${type == 'income' ? '+' : '−'}${ribuan(amount)}';
 
 String tanggalPanjang(DateTime d) => '${_hari[d.weekday - 1]}, ${d.day} ${_bulan[d.month - 1]}';
-
-String hariSingkat(DateTime d) => _hariPendek[d.weekday - 1];
 
 String tanggalPendek(DateTime d) => '${d.day} ${_bulanPendek[d.month - 1]}';
 

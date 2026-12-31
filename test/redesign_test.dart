@@ -2,38 +2,49 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ucek/data/database.dart';
+import 'package:ucek/data/wallet_catalog.dart';
 import 'package:ucek/models/models.dart';
 import 'package:ucek/screens/home_screen.dart';
 
-Tx _tx(String type, int amount, String date) =>
-    Tx(type: type, amount: amount, categoryId: 1, date: date);
-
 void main() {
-  group('Summary.expenseLast7Days', () {
-    final now = DateTime(2026, 12, 28);
+  group('Summary dompet', () {
+    const wallets = [
+      Wallet(id: 1, name: 'Cash', logo: 'cash', initial: 100000),
+      Wallet(id: 2, name: 'DANA', logo: 'dana', initial: 0),
+    ];
 
-    test('urut tertua -> hari ini, hanya pengeluaran dalam 7 hari', () {
+    test('saldo dompet = saldo awal + pemasukan − pengeluaran + transfer', () {
       final txs = [
-        _tx('expense', 10000, '2026-12-28'), // hari ini
-        _tx('expense', 5000, '2026-12-28'),
-        _tx('expense', 3000, '2026-12-26'), // 2 hari lalu
-        _tx('expense', 7000, '2026-12-22'), // 6 hari lalu (tertua)
-        _tx('expense', 9999, '2026-12-21'), // 7 hari lalu -> keluar
-        _tx('income', 50000, '2026-12-27'), // pemasukan -> diabaikan
+        Tx(type: 'expense', amount: 20000, categoryId: 1, walletId: 1, date: '2026-12-28'),
+        Tx(type: 'income', amount: 50000, categoryId: 4, walletId: 2, date: '2026-12-28'),
+        Tx(type: 'expense', amount: 10000, categoryId: 1, walletId: 2, date: '2026-12-28'),
       ];
-      final week = Summary.expenseLast7Days(txs, now);
+      final transfers = [const Transfer(fromId: 1, toId: 2, amount: 30000, date: '2026-12-28')];
+      final rows = Summary.walletBalances(wallets, txs, transfers);
 
-      expect(week.length, 7);
-      expect(week.first.day, DateTime(2026, 12, 22));
-      expect(week.last.day, DateTime(2026, 12, 28));
-      expect(week.map((e) => e.total).toList(), [7000, 0, 0, 0, 3000, 0, 15000]);
+      expect(rows[0].balance, 50000); // 100.000 - 20.000 - 30.000
+      expect(rows[1].balance, 70000); // 50.000 - 10.000 + 30.000
+      expect(Summary.totalBalance(wallets, txs, transfers), 120000);
     });
 
-    test('tanpa transaksi -> semua nol', () {
-      final week = Summary.expenseLast7Days([], now);
-      expect(week.length, 7);
-      expect(week.every((e) => e.total == 0), isTrue);
+    test('transfer antar dompet tidak mengubah total saldo', () {
+      final transfers = [const Transfer(fromId: 1, toId: 2, amount: 40000, date: '2026-12-28')];
+      expect(Summary.totalBalance(wallets, [], transfers), 100000);
     });
+
+    test('dompet bawaan: Cash, Dana, ShopeePay, Gopay', () {
+      expect(kDefaultWallets.map((w) => w.name).toList(), ['Cash', 'Dana', 'ShopeePay', 'Gopay']);
+    });
+  });
+
+  test('semua logo katalog dompet tersedia offline', () {
+    expect(kWalletPresets.length, greaterThan(100));
+    for (final w in kWalletPresets) {
+      expect(w.logo, isNotEmpty, reason: 'logo kosong: ${w.name}');
+      expect(File('assets/wallet_logos/${w.logo}.svg').existsSync(), isTrue,
+          reason: 'logo hilang: ${w.name} (${w.logo}.svg)');
+    }
+    expect(File('assets/wallet_logos/NOTICE.txt').existsSync(), isTrue);
   });
 
   group('homeMessages', () {

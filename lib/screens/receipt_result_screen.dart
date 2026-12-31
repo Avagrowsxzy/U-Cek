@@ -28,6 +28,7 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
   late TextEditingController store;
   late DateTime date;
   late String categoryName;
+  int? walletId;
   bool saved = false;
 
   @override
@@ -38,6 +39,8 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
     store = TextEditingController(text: d.store ?? '');
     date = d.date ?? DateTime.now();
     categoryName = d.category;
+    final wallets = context.read<AppState>().wallets;
+    if (wallets.isNotEmpty) walletId = wallets.first.id;
   }
 
   @override
@@ -84,6 +87,33 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
     if (picked != null) setState(() => categoryName = picked);
   }
 
+  Future<void> _pickWallet() async {
+    final state = context.read<AppState>();
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: context.p.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            const SheetGrabber(),
+            const SizedBox(height: 8),
+            for (final w in state.wallets)
+              ListTile(
+                leading: WalletBadge(logo: w.logo, label: w.name),
+                title: Text(w.name, style: TextStyle(fontWeight: FontWeight.w600, color: ctx.p.ink)),
+                trailing: walletId == w.id ? AppIcon('check', size: 20, color: ctx.p.brand) : null,
+                onTap: () => Navigator.of(ctx).pop(w.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) setState(() => walletId = picked);
+  }
+
   Future<void> _save() async {
     if (saved) return;
     final state = context.read<AppState>();
@@ -104,6 +134,9 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
       type: 'expense',
       amount: value,
       categoryId: cat.id,
+      walletId: walletId != null && state.wallets.any((w) => w.id == walletId)
+          ? walletId!
+          : (state.wallets.isEmpty ? 1 : state.wallets.first.id),
       note: store.text.trim().isEmpty ? null : store.text.trim(),
       date: isoDate(date),
       source: 'scan',
@@ -117,6 +150,7 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.p;
+    final state = context.watch<AppState>();
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -188,6 +222,12 @@ class _ReceiptResultScreenState extends State<ReceiptResultScreen> {
                     _row(p, 'Kategori', GestureDetector(
                       onTap: _pickCategory,
                       child: Text(categoryName,
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink)),
+                    )),
+                    Container(height: 1, color: Palette.sep),
+                    _row(p, 'Dompet', GestureDetector(
+                      onTap: _pickWallet,
+                      child: Text(state.wallet(walletId ?? -1)?.name ?? (state.wallets.isEmpty ? '-' : state.wallets.first.name),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.ink)),
                     )),
                     Container(height: 1, color: Palette.sep),
