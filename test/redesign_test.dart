@@ -32,6 +32,17 @@ void main() {
       expect(Summary.totalBalance(wallets, [], transfers), 100000);
     });
 
+    test('set saldo sekarang menyesuaikan saldo awal', () {
+      final txs = [Tx(type: 'expense', amount: 150000, categoryId: 1, walletId: 1, date: '2026-12-28')];
+      // Cash: 100.000 - 150.000 = -50.000 (minus)
+      expect(Summary.walletBalance(wallets[0], txs, []), -50000);
+      final newInitial = Summary.walletInitialForBalance(wallets[0], 200000, txs, []);
+      final fixed = wallets[0].copyWith(initial: newInitial);
+      expect(newInitial, 350000);
+      expect(Summary.walletBalance(fixed, txs, []), 200000);
+      expect(Summary.totalBalance([fixed, wallets[1]], txs, []), 200000);
+    });
+
     test('dompet bawaan: Cash, Dana, ShopeePay, Gopay', () {
       expect(kDefaultWallets.map((w) => w.name).toList(), ['Cash', 'Dana', 'ShopeePay', 'Gopay']);
     });

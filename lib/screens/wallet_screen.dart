@@ -18,6 +18,11 @@ Future<void> openWalletScreen(BuildContext context) => Navigator.of(context).pus
 Future<void> openTransferSheet(BuildContext context) =>
     showAppSheet<void>(context, const TransferSheet());
 
+Future<void> openWalletEditSheet(BuildContext context, Wallet w) => showAppSheet<void>(
+      context,
+      _WalletEditSheet(existing: w, logo: w.logo),
+    );
+
 /// Layar kelola dompet: saldo per dompet, tambah/edit/hapus, pindah saldo.
 class WalletScreen extends StatelessWidget {
   const WalletScreen({super.key});
@@ -33,12 +38,7 @@ class WalletScreen extends StatelessWidget {
     await state.addWallet(preset.name, preset.logo);
   }
 
-  Future<void> _edit(BuildContext context, Wallet w) async {
-    await showAppSheet<void>(
-      context,
-      _WalletEditSheet(existing: w, logo: w.logo),
-    );
-  }
+  Future<void> _edit(BuildContext context, Wallet w) => openWalletEditSheet(context, w);
 
   Future<void> _deleteTransfer(BuildContext context, Transfer t, AppState state) async {
     final from = state.wallet(t.fromId)?.name ?? '-';
@@ -381,20 +381,29 @@ class _WalletEditSheet extends StatefulWidget {
 
 class _WalletEditSheetState extends State<_WalletEditSheet> {
   late TextEditingController name;
-  late TextEditingController initial;
+  late TextEditingController balance;
+  late int currentBalance;
+  late String prefill;
 
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
     name = TextEditingController(text: e?.name ?? '');
-    initial = TextEditingController(text: (e?.initial ?? 0) == 0 ? '' : ribuan(e!.initial));
+    if (e == null) {
+      currentBalance = 0;
+    } else {
+      final state = context.read<AppState>();
+      currentBalance = Summary.walletBalance(e, state.txs, state.transfers);
+    }
+    prefill = currentBalance <= 0 ? '' : ribuan(currentBalance);
+    balance = TextEditingController(text: prefill);
   }
 
   @override
   void dispose() {
     name.dispose();
-    initial.dispose();
+    balance.dispose();
     super.dispose();
   }
 
@@ -405,14 +414,17 @@ class _WalletEditSheetState extends State<_WalletEditSheet> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nama dompet belum diisi')));
       return;
     }
-    final saldo = parseRibuan(initial.text);
+    final saldo = parseRibuan(balance.text);
     final e = widget.existing;
     if (e == null) {
       await state.addWallet(n, widget.logo);
       final added = state.wallets.isNotEmpty ? state.wallets.last : null;
       if (added != null && saldo != 0) await state.updateWallet(added.copyWith(initial: saldo));
     } else {
-      await state.updateWallet(e.copyWith(name: n, initial: saldo));
+      final raw = balance.text;
+      await state.updateWallet(e.copyWith(name: n));
+      final latest = state.wallet(e.id) ?? e;
+      if (raw != prefill) await state.setWalletBalance(latest, saldo);
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -510,9 +522,9 @@ class _WalletEditSheetState extends State<_WalletEditSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Saldo awal (Rp)', style: TextStyle(fontSize: 12, color: p.mute)),
+                      Text('Saldo sekarang (Rp)', style: TextStyle(fontSize: 12, color: p.mute)),
                       TextField(
-                        controller: initial,
+                        controller: balance,
                         keyboardType: TextInputType.number,
                         inputFormatters: [RibuanInputFormatter()],
                         style: tabular(TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: p.ink)),
@@ -527,7 +539,10 @@ class _WalletEditSheetState extends State<_WalletEditSheet> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text('Saldo awal tidak dihitung sebagai pemasukan.',
+                Text(
+                    e == null
+                        ? 'Isi uang yang ada di dompet ini sekarang. Tidak dihitung sebagai pemasukan.'
+                        : 'Saldo awal saat ini ${rupiah(e.initial)}; disesuaikan otomatis agar saldo jadi nilai di atas.',
                     style: TextStyle(fontSize: 12, color: p.mute)),
                 const SizedBox(height: 16),
                 if (e != null && state.wallets.length > 1)

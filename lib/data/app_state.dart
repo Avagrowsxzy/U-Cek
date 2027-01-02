@@ -77,6 +77,13 @@ class AppState extends ChangeNotifier {
     _pushWidget();
   }
 
+  /// Set saldo dompet sekarang (menyesuaikan saldo awal, transaksi tetap).
+  Future<void> setWalletBalance(Wallet w, int target) async {
+    await updateWallet(w.copyWith(
+      initial: Summary.walletInitialForBalance(w, target, txs, transfers),
+    ));
+  }
+
   Future<bool> deleteWallet(int id) async {
     final ok = await _db.deleteWallet(id);
     if (ok) {

@@ -273,6 +273,15 @@ class Summary {
   static int totalBalance(List<Wallet> wallets, List<Tx> txs, List<Transfer> transfers) =>
       wallets.fold<int>(0, (a, w) => a + walletBalance(w, txs, transfers));
 
+  /// Saldo awal yang dibutuhkan agar saldo dompet sekarang = [target].
+  static int walletInitialForBalance(
+    Wallet w,
+    int target,
+    List<Tx> txs,
+    List<Transfer> transfers,
+  ) =>
+      target - (walletBalance(w, txs, transfers) - w.initial);
+
   /// Total pengeluaran per kategori pada bulan tertentu, urut terbesar.
   static List<({Category cat, int total, double pct})> byCategory(
     List<Tx> txs,

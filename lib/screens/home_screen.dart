@@ -230,25 +230,29 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 4),
           for (final r in shown)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Row(
-                children: [
-                  WalletBadge(logo: r.wallet.logo, label: r.wallet.name),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(r.wallet.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink)),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(rupiah(r.balance),
-                      style: tabular(TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: r.balance < 0 ? p.cOut : p.ink))),
-                ],
+            GestureDetector(
+              onTap: () => openWalletEditSheet(context, r.wallet),
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    WalletBadge(logo: r.wallet.logo, label: r.wallet.name),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(r.wallet.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(rupiah(r.balance),
+                        style: tabular(TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: r.balance < 0 ? p.cOut : p.ink))),
+                  ],
+                ),
               ),
             ),
           if (rows.length > shown.length)
